@@ -241,17 +241,17 @@ each lap's published start time can be more than a second out.
 
 ```mermaid
 flowchart TD
-    A["Speed readings, about 4 a second"] --> B["Add up speed over time<br>to get distance"]
-    P["Car positions, x and y"] --> C["Find the nearest point<br>on the track outline"]
-    B --> D["Stretch the distance so it is right<br>at every official sector time"]
+    A["Speed readings"] --> B["Distance along the lap"]
+    P["Car positions"] --> C["Place on the track"]
+    B --> D["Corrected at each<br>official sector time"]
     C --> D
-    D --> E["Slide the two clocks up to 3 s<br>until the speed traces overlap best"]
-    E --> F["At every point on the track:<br>gap = B's time there - A's time there"]
-    F --> G["Cut the lap at the fastest point<br>between corners"]
-    G --> H["Name who gained in each section, and why"]
+    D --> E["Clocks matched"]
+    E --> F["Gap = B's time - A's time<br>at each point"]
+    F --> H["Who gained in each corner, and why"]
 ```
 
-- **The clock search** takes 0.1 s steps, then 0.02 s steps around the best one. It picks the shift with the smallest
+- **The sections** are cut at the fastest point between corners.
+- **The clock search** slides one lap up to 3 s either way. It takes 0.1 s steps, then 0.02 s steps around the best one. It picks the shift with the smallest
   squared difference in speed.
 - **The reasons** come from four measurements: where braking began, the slowest speed, where full throttle began, and
   top speed. A difference smaller than the error in the data is not mentioned.
@@ -318,8 +318,7 @@ flowchart LR
     B -- No --> D["Last year's cost here,<br>or the quickest stop so far"]
     C --> E["Add it to the driver's<br>gap to the leader"]
     D --> E
-    E --> F["Find the gap it falls into"]
-    F --> G["Place, cars either side, traffic"]
+    E --> F["Place and cars<br>on either side"]
 ```
 
 The cost of a stop is the time lost to the cars that stayed out, from just before the pit lane until 20 seconds after
