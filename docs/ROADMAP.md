@@ -18,7 +18,7 @@ is checked on real sessions before the next one starts.
 | 11 | Coping with bad data | `faults.py`, `intake.py` | Late, repeated or missing messages; reconnecting | Built |
 | 12 | Pit stop predictor | `pitstop.py` | Where a driver would rejoin after stopping now | Built |
 | 13 | Accuracy report | `accuracy.py`, `web/accuracy.js` | Predictions scored on past races | Built |
-| 14 | Shipping | `store.py`, `demo.py`, `Dockerfile` | Database, Docker, automated tests, demo | Built, not online yet |
+| 14 | Shipping | `store.py`, `demo.py`, `Dockerfile` | Database, Docker, automated tests, offline demo | Built |
 
 ## Module 1 rules
 - A deleted lap is found by its lap time. The lap number in the stewards' message is
