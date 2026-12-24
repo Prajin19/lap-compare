@@ -1,0 +1,7 @@
+# Render blueprint for the public demo: free plan, no secrets, no database server.
+services:
+  - type: web
+    name: lap-compare
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/about

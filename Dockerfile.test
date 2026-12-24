@@ -1,0 +1,9 @@
+# Runs every test on Linux: docker build -f Dockerfile.test --target tests .
+FROM node:22-slim AS node
+FROM python:3.10-slim AS tests
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+WORKDIR /app
+COPY requirements*.txt ./
+RUN pip install --no-cache-dir -r requirements-dev.txt
+COPY . .
+RUN python -m pytest -q && node --test tests/*.test.js

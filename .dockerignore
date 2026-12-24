@@ -1,0 +1,6 @@
+*
+!lapcompare
+!demo/demo.db
+!requirements.txt
+!LICENSE
+**/__pycache__

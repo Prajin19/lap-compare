@@ -1,0 +1,44 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.10" }
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: windows-latest, python: "3.13" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}", cache: pip, cache-dependency-path: "requirements*.txt" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q
+      - run: node --test tests/accuracy.test.js tests/live.test.js tests/replay.test.js tests/share.test.js tests/together.test.js
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t lapcompare .
+      - run: docker run -d --name demo --network none lapcompare      # it must work without the internet
+      - name: Wait until it is healthy, then ask for a page and a lap comparison
+        run: |
+          for i in $(seq 30); do docker exec demo python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8021/api/about')" 2>/dev/null && break; sleep 1; done
+          docker exec demo python -c "
+          import json, urllib.request as u
+          ask = lambda p: json.load(u.urlopen('http://127.0.0.1:8021/api/' + p))
+          year = ask('about')['years'][0]
+          s = ask(f'sessions?year={year}')
+          print(ask(f\"field?session={s[0]['key']}\")['headline'])
+          "

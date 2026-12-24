@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lap compare</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav aria-label="Views">
+  <button type="button" id="view-laps" aria-pressed="true">Laps</button>
+  <button type="button" id="view-qualifying" aria-pressed="false">Qualifying</button>
+  <button type="button" id="view-race" aria-pressed="false">Race</button>
+  <button type="button" id="view-live" aria-pressed="false">Live</button>
+  <button type="button" id="view-teammates" aria-pressed="false">Teammates</button>
+  <button type="button" id="view-accuracy" aria-pressed="false">Accuracy</button>
+</nav>
+<form id="pick">
+  <label>Season <select id="year"></select></label>
+  <label class="wide weekend">Race <select id="event"></select></label>
+  <label class="weekend">Session <select id="session"></select></label>
+  <label class="a who">Driver <select id="a"></select></label>
+  <label class="a lap">Lap <select id="lap_a"></select></label>
+  <label class="b who">Against <select id="b"></select></label>
+  <label class="b lap">Lap <select id="lap_b"></select></label>
+  <button>Compare laps</button>
+</form>
+<p id="about"></p>
+<p id="status" role="status"></p>
+<main id="result" hidden>
+  <header>
+    <p id="title"></p>
+    <h1 id="headline"></h1>
+    <table id="sectors"></table>
+    <ul id="conditions"></ul>
+    <p id="unlike"></p>
+    <div id="sharing"><button type="button" id="share">Save as picture</button> <span id="share-status" role="status"></span></div>
+  </header>
+  <section id="where">
+    <figure>
+      <svg id="map" role="img" aria-label="Track map showing who was faster in each section"></svg>
+      <figcaption id="legend"></figcaption>
+      <div id="replay" role="group" aria-labelledby="replay-title">
+        <h2 id="replay-title">Replay the lap</h2>
+        <div id="closeup"></div>
+        <p id="replay-gap">Both cars set off at the same moment.</p>
+        <div class="controls">
+          <button type="button" id="replay-play">Play</button>
+          <label class="time">Time <input type="range" id="replay-time" min="0" max="1" step="0.05" value="0"></label>
+          <output id="replay-clock" for="replay-time">0.0 s</output>
+          <label>Speed <select id="replay-speed"><option value="1">Normal</option><option value="0.5">Half</option><option value="0.25">Quarter</option></select></label>
+        </div>
+      </div>
+    </figure>
+    <div>
+      <h2>Where the time went</h2>
+      <p class="hint">Pick a section to zoom the charts to it.</p>
+      <ol id="sections"></ol>
+    </div>
+  </section>
+  <section>
+    <div class="bar"><h2 id="range">Whole lap</h2><button type="button" id="whole" hidden>Show whole lap</button></div>
+    <div id="charts" tabindex="0" role="group" aria-label="Lap charts. Use the left and right arrow keys to read values.">
+      <div id="readout" class="readout" aria-live="polite"></div>
+      <div id="plots"></div>
+    </div>
+    <details><summary>Show the numbers as a table</summary><div class="scroll"><table id="numbers"></table></div></details>
+    <ul id="notes" class="notes"></ul>
+  </section>
+  <section id="habits">
+    <h2>Habits over several laps</h2>
+    <p id="habits-lead"></p>
+    <button type="button" id="habits-find">Look for habits</button>
+    <p id="habits-status" role="status"></p>
+    <div id="habits-found" hidden>
+      <ul id="habits-list"></ul>
+      <details><summary>Show everything that was checked</summary><div class="scroll"><table id="habits-table"></table></div></details>
+      <ul id="habits-notes" class="notes"></ul>
+    </div>
+  </section>
+</main>
+<main id="race" hidden>
+  <header>
+    <p id="race-title"></p>
+    <h1 id="race-headline"></h1>
+    <ul id="race-story" class="story"></ul>
+  </header>
+  <section>
+    <div id="race-charts" tabindex="0" role="group" aria-label="Race charts. Use the left and right arrow keys to read each lap.">
+      <div id="race-readout" class="readout" aria-live="polite"></div>
+      <div id="race-plots"></div>
+    </div>
+    <details><summary>Show the numbers as a table</summary><div class="scroll"><table id="race-numbers"></table></div></details>
+    <ul id="race-notes" class="notes"></ul>
+  </section>
+  <section id="wear">
+    <h2>Tyre wear (estimate)</h2>
+    <p id="wear-lead"></p>
+    <div id="wear-readout" class="readout" aria-live="polite"></div>
+    <div id="wear-plot"></div>
+    <div class="scroll"><table id="wear-table"></table></div>
+    <ul id="wear-notes" class="notes"></ul>
+  </section>
+</main>
+<main id="field" hidden>
+  <header>
+    <p id="field-title"></p>
+    <h1 id="field-headline"></h1>
+    <ul id="field-story" class="story"></ul>
+  </header>
+  <section>
+    <h2>Gap to pole by sector</h2>
+    <p class="hint">In seconds. A minus sign means quicker than the pole lap in that sector.</p>
+    <div class="scroll tall"><table id="field-gaps"></table></div>
+    <div class="chosen"><span id="field-pair" role="status"></span><button type="button" id="field-compare" hidden>Compare their laps</button></div>
+  </section>
+  <section id="field-ideal-part">
+    <h2>Ideal laps</h2>
+    <p class="hint">Each driver's three best sectors added together, and where that lap would have put them.</p>
+    <div class="scroll tall"><table id="field-ideal"></table></div>
+  </section>
+  <section>
+    <h2>Getting through</h2>
+    <p class="hint">Best time in each part, and how far inside or outside the cut it was, in seconds.</p>
+    <div class="scroll tall"><table id="field-parts"></table></div>
+    <ul id="field-notes" class="notes"></ul>
+  </section>
+</main>
+<main id="live" hidden>
+  <header>
+    <p id="live-title"></p>
+    <h1 id="live-headline"></h1>
+    <p class="now"><b id="live-status"></b> <span id="live-lapnow"></span> <span id="live-fastest"></span></p>
+    <div class="controls">
+      <button type="button" id="live-play">Pause</button>
+      <label>Speed <select id="live-speed"><option value="1">Real time</option><option value="2">2×</option><option value="5" selected>5×</option><option value="10">10×</option><option value="20">20×</option></select></label>
+      <label>Jump to <select id="live-lap"></select></label>
+      <label>Signal <select id="live-signal"><option value="perfect">Perfect</option><option value="patchy">Patchy</option><option value="bad">Bad</option></select></label>
+    </div>
+    <p id="live-note" role="status"></p>
+    <p id="live-repairs"></p>
+  </header>
+  <section id="live-board">
+    <figure id="live-figure">
+      <svg id="live-map" role="img" aria-label="Track map with the cars moving round it"></svg>
+      <figcaption>Pick a driver in the table to show or hide their name here.</figcaption>
+    </figure>
+    <div>
+      <table id="live-order">
+        <thead><tr><th class="place" scope="col">Place</th><th class="who" scope="col">Driver</th><th class="gap" scope="col">Gap</th><th class="ahead" scope="col">To car ahead</th><th class="last" scope="col">Last lap</th><th class="tyre" scope="col">Tyre, laps</th><th class="stops" scope="col">Stops</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+  <section>
+    <h2>If a driver stopped for tyres now</h2>
+    <p id="live-cost"></p>
+    <div class="scroll"><table id="live-rejoin">
+      <thead><tr><th class="who" scope="col">Driver</th><th class="place" scope="col">Now</th><th class="then" scope="col">Would rejoin</th><th class="ahead" scope="col">Behind</th><th class="behind" scope="col">Ahead of</th><th class="find" scope="col">Would find</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="hint">"Traffic" means rejoining less than 2 seconds behind another car. Each row supposes that only that driver stops. If others stop too, for example when it starts to rain, the driver usually rejoins higher up. Cars a lap down can also be in the way, and are not counted as traffic.</p>
+  </section>
+  <section>
+    <h2>What just happened</h2>
+    <ul id="live-news"></ul>
+    <ul class="notes">
+      <li>This plays a finished race from saved data as if it were live. Nothing on the page knows what happens next.</li>
+      <li>"Signal" damages the feed on purpose, to show how the page copes with a poor connection. Repeated messages are ignored, late ones are put in order, and missing ones are fetched again.</li>
+      <li>Times are UTC. A place can change hands because a car stopped for tyres, not only by passing on track.</li>
+      <li>Time penalties given at the end can change the final result, and are not applied here.</li>
+      <li>Retirements are not announced in the data. "Stopped" means a car has sent no timing for over a minute.</li>
+    </ul>
+  </section>
+</main>
+<main id="season" hidden>
+  <header>
+    <p id="season-title"></p>
+    <h1 id="season-headline"></h1>
+    <ul id="season-story" class="story"></ul>
+  </header>
+  <section>
+    <p id="season-scale" class="hint"></p>
+    <div id="season-pairs"></div>
+    <ul id="season-notes" class="notes"></ul>
+  </section>
+</main>
+<main id="accuracy" hidden>
+  <header>
+    <p id="accuracy-title">Pit stop predictions, checked against stops that really happened</p>
+    <h1 id="accuracy-headline"></h1>
+    <ul id="accuracy-story" class="story"></ul>
+  </header>
+  <section>
+    <h2>Is it better than a simple guess?</h2>
+    <table id="accuracy-guesses" class="shares"><thead><tr><th scope="col">Prediction</th><th class="meter"></th><th scope="col">Within one place</th><th scope="col">Exact</th><th scope="col">Stops</th></tr></thead><tbody></tbody></table>
+  </section>
+  <section>
+    <h2>When does it work?</h2>
+    <table id="accuracy-when" class="shares"><thead><tr><th scope="col">Situation</th><th class="meter"></th><th scope="col">Within one place</th><th scope="col">Exact</th><th scope="col">Stops</th></tr></thead><tbody></tbody></table>
+  </section>
+  <section>
+    <h2>How far out is it?</h2>
+    <p class="hint">Number of stops, by where the driver rejoined compared with the prediction.</p>
+    <ol id="accuracy-errors"></ol>
+  </section>
+  <section>
+    <h2>The biggest misses</h2>
+    <p id="accuracy-reasons"></p>
+    <div class="scroll"><table id="accuracy-misses"><thead><tr><th scope="col">Race</th><th scope="col">Driver</th><th scope="col">Before</th><th scope="col">Predicted</th><th scope="col">Rejoined</th><th scope="col">Likely reason</th></tr></thead><tbody></tbody></table></div>
+  </section>
+  <section>
+    <h2>Every race</h2>
+    <p id="accuracy-tuned"></p>
+    <div class="scroll"><table id="accuracy-races"><thead><tr><th scope="col">Race</th><th scope="col">Stops</th><th scope="col">Exact</th><th scope="col">Within one</th><th scope="col">Share</th><th scope="col">Not judged</th><th scope="col">Note</th></tr></thead><tbody></tbody></table></div>
+    <ul class="notes">
+      <li>Each prediction uses only what was known 5 seconds before the car entered the pit lane. It is compared with the car's place 20 seconds after it left.</li>
+      <li id="accuracy-left"></li>
+      <li>"Loses the usual number of places" goes by the stops already seen in that race, or in earlier races until there are three.</li>
+    </ul>
+  </section>
+</main>
+<footer>Data from <a href="https://openf1.org">OpenF1</a> and MultiViewer. Not affiliated with Formula 1. Inspired by <a href="https://github.com/DylanTombs/data-science-projects">data-science-projects</a> by Dylan Tombs.</footer>
+<script src="/app.js"></script>
+<script src="/replay-math.js"></script>
+<script src="/replay.js"></script>
+<script src="/habits.js"></script>
+<script src="/race.js"></script>
+<script src="/field.js"></script>
+<script src="/season.js"></script>
+<script src="/share.js"></script>
+<script src="/live.js"></script>
+<script src="/accuracy.js"></script>
+<script src="/wear.js"></script>
+<script>start();</script>
+</body>
+</html>
